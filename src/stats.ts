@@ -3,12 +3,12 @@ import {promisify} from 'node:util';
 
 const exec = promisify(execFile);
 
-const sha1 = async (text: string) => new Uint8Array(
+const sha1 = async (text: string) => Array.from(new Uint8Array(
 	await crypto.subtle.digest(
 		'SHA-1',
 		new TextEncoder().encode(text)
 	)
-).toHex();
+)).map(v => v.toString(16).padStart(2, '0')).join('');
 
 export interface NFSNConfig {
 	username: string;
