@@ -7,6 +7,7 @@ import {WebhookClient} from 'discord.js';
 const wait = promisify(setTimeout);
 
 async function doBackup(config: BackupConfig, webhook: WebhookClient): Promise<void> {
+	await cleanup(config);
 	await webhook.send('Starting backup...');
 	await makeBackup(config);
 	const {dump, archive, encrypted} = await statBackup(config);
@@ -51,7 +52,11 @@ async function main() {
 		failed = true;
 		await webhook.send('Unknown error while making the backup.');
 	} finally {
-		await cleanup(backup);
+		try {
+			await cleanup(backup);
+		} catch {
+			// Whatever...
+		}
 	}
 	await wait(10000);
 	try {
