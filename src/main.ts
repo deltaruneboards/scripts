@@ -29,12 +29,14 @@ async function restartDatabase(emergencyContact: string, webhook: WebhookClient)
 }
 
 async function reportStats(config: NFSNConfig, webhook: WebhookClient): Promise<void> {
+	const allExpenses = await expenses(config);
 	await webhook.send(`Statistics for yesterday:
 - **Current balance:** $${await balance(config)}
 - **Expenses:**
-${(await expenses(config))
+${allExpenses
 	.map(e => `  - **${e.description}:** $${-e.cash}`)
 	.join('\n')}
+  - **Total:** ${allExpenses.map(e => -e.cash).reduce((a, b) => a + b, 0)}
 - **Site resource usage:** ${await resourceUsage(config)} RAUs
 - **Site storage usage:** ${await siteStorageUsage(config)}MiB`);
 }
