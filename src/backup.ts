@@ -91,14 +91,22 @@ export async function uploadBackup(config: BackupConfig): Promise<void> {
 }
 
 export async function cleanup(config: BackupConfig): Promise<void> {
-	await rm(config.directory, {
-		force: true,
-		recursive: true,
-	});
-	await rm(config.archiveFile, {
-		force: true,
-	});
-	await rm(config.encryptedFile, {
-		force: true,
-	});
+	// Sometimes NFSN just errors out when deleting files or directories and
+	// since this operation isn't particularly important let's just ignore.
+	try {
+		await rm(config.directory, {
+			force: true,
+			recursive: true,
+		});
+	} catch {}
+	try {
+		await rm(config.archiveFile, {
+			force: true,
+		});
+	} catch {}
+	try {
+		await rm(config.encryptedFile, {
+			force: true,
+		});
+	} catch {}
 }

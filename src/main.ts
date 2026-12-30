@@ -54,11 +54,7 @@ async function main() {
 		failed = true;
 		await webhook.send('Unknown error while making the backup.');
 	} finally {
-		try {
-			await cleanup(backup);
-		} catch {
-			// Whatever...
-		}
+		await cleanup(backup);
 	}
 	await wait(10000);
 	try {
